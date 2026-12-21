@@ -1,6 +1,6 @@
 'use strict';
 // Cache only the self-contained course and its install assets. Never intercept journal API calls.
-const RELEASE='2828cfd4270282eb';
+const RELEASE='3aaa4a489756cab7';
 const BASE=new URL(self.registration.scope);
 const PREFIX='mayak-pwa:'+BASE.pathname+':';
 const CACHE=PREFIX+RELEASE;
