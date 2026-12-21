@@ -1,9 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-release="2828cfd4270282eb">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#080f17">
+  <link rel="manifest" href="./manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Рижские дела">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="description" content="Рига, 1931 год. Тридцать интерактивных расследований по теории игр.">
   <title>Рижские дела · Теория игр</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f34c37' d='M1 1h14v14H1zM17 17h14v14H17z'/%3E%3Cpath fill='%23f9eed6' d='M17 1h14L17 15zM1 17h14L1 31z'/%3E%3C/svg%3E">
@@ -413,6 +419,37 @@ details[open] summary,.reading a{color:var(--gold)}
 @media(max-width:370px){.playing .brand{font-size:0}.tools .tool{min-width:38px}.counts b{font-size:1rem}.daily .legend{gap:.25rem}.rounds>div{padding:.4rem 0}.constructor label{grid-template-columns:1fr 54px 54px}}
 @media(max-height:700px) and (max-width:760px){.home #stage{padding-top:clamp(120px,24svh,165px)}.home .splash h1{font-size:3.1rem}.home .splash p{font-size:1rem}}
 
+
+/* Installation and home-screen layout */
+.mast{display:flex;align-items:center;gap:clamp(1.25rem,3vw,2.1rem);flex-wrap:wrap}
+.installBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #f9f0d95e;background:#08121bd9;color:#fff4dc;border-radius:6px;gap:.45rem;padding:.45rem .88rem;font-size:.95rem;line-height:1.2}
+.installBtn svg{height:1.2rem;width:1.2rem;color:var(--gold)}
+.installBtn[hidden]{display:none}
+.installBtn:hover{background:#172634;border-color:var(--gold)}
+.appBadge{display:flex;align-items:center;gap:1rem}
+.appBadge img{border-radius:13px;border:1px solid #ffffff30}
+.appBadge strong,.appBadge small{display:block}
+.appBadge small{color:var(--gray)}
+.installSheet li b svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em;color:var(--gold)}
+.installSheet summary{font-weight:bold;cursor:pointer;padding:.55rem 0;color:var(--gold)}
+.installSheet details{border-top:1px solid var(--line)}
+.installSheet .small,.offlineInfo{margin-top:1rem}
+.offlineInfo{color:var(--turq);font-size:.92rem;line-height:1.4}
+@media (display-mode:standalone),(display-mode:fullscreen){.installBtn{display:none}}
+@media(max-width:760px){
+ .mast{justify-content:space-between;gap:.45rem}
+ .installBtn{padding:.35rem .7rem;font-size:.9rem}
+ .mast .covercase{font-size:.76rem;letter-spacing:.13em;gap:.52rem}
+ .mast .covercase i{width:24px}
+ .installSheet li{padding-left:0}
+ .installSheet ol{padding-left:1.25rem}
+ .home .mast+h1{margin-top:.45rem}
+}
+@media(max-width:365px){.mast .covercase i{display:none}.mast .covercase{letter-spacing:.08em}.installBtn{padding:.35rem .52rem;font-size:.87rem}}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--edge:max(5.5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ header{padding-left:var(--edge);padding-right:var(--edge)}
+}
 </style>
   
   
@@ -1246,6 +1283,89 @@ async function upload(file){
 }
 
 
+// Optional installation UI. The downloaded HTML remains usable without a server.
+const MayakInstall = (() => {
+  const available = typeof navigator !== 'undefined' && /^https?:$/.test(location.protocol);
+  const isApple = available && (/iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1));
+  const isAndroid = available && /Android/.test(navigator.userAgent);
+  const standalone = () => available && (navigator.standalone === true ||
+    matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches);
+  let promptEvent = null, installed = false, preparing = false;
+  let offline = 'Готовим курс для занятий без интернета…';
+  const launch = '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>';
+  const share = '<svg aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M12 2v13M8 6l4-4 4 4M7 9H4v13h16V9h-3"/></svg>';
+  const button = () => !available || installed || standalone() ? '' :
+    '<button class="installBtn" data-do="installCourse">'+launch+'Установить</button>';
+  const hint = () => available ? '<p class="offlineInfo" data-offline role="status">'+offline+'</p>' : '';
+  function status(text){
+    offline=text;
+    for(const n of document.querySelectorAll('[data-offline]'))n.textContent=text;
+  }
+  function directions(){
+    const phone = '<ol><li>Открой курс в <b>Safari</b>. Если ссылка открылась внутри другого приложения, выбери «Открыть в Safari».</li>'+
+      '<li>Нажми <b>'+share+' Поделиться</b>. В компактном режиме сначала нажми «…».</li>'+
+      '<li>Выбери <b>На экран «Домой»</b>. Если пункта нет, добавь его через «Редактировать действия».</li>'+
+      '<li>Включи <b>«Открыть как веб-приложение»</b>, если есть такой переключатель, и нажми <b>«Добавить»</b>.</li></ol>';
+    const pc = '<ol><li>Открой курс в <b>Chrome</b> или <b>Edge</b>.</li><li>Нажми значок установки в адресной строке или найди установку приложения в меню браузера.</li><li>Подтверди установку. Ярлык можно закрепить на панели задач.</li></ol><p>На Mac в Safari выбери «Файл» → «Добавить в Dock».</p>';
+    const android = '<ol><li>Открой курс в <b>Chrome</b> и нажми «⋮».</li><li>Выбери «Добавить на главный экран» → «Установить».</li></ol>';
+    const sections=[['iPhone и iPad',phone],['Android',android],['Компьютер',pc]];
+    const platform=isApple?0:isAndroid?1:2;
+    const guide=sections[platform][1]+sections.filter((_,i)=>i!==platform).map(([name,body])=>'<details><summary>'+name+'</summary>'+body+'</details>').join('');
+    const backUp=remote?'<p class="small">Для общего журнала войди с той же учётной записью. Перед сменой устройства дождись отметки «Синхронизировано».</p>':
+      '<p class="small">На iPhone у приложения отдельный журнал. Если ты уже начала курс, перед установкой сохрани копию. В приложении открой «Журнал» → «Загрузить копию».</p>';
+    const saveCopy=!remote && Object.keys(records).length ? line(action('Сохранить копию','export','doc','link')):'';
+    dialog('Установка курса','<section class="installSheet"><div class="appBadge"><img width="56" height="56" alt="" src="./apple-touch-icon.png"><div><strong>Рижские дела</strong><small>Теория игр · 30 дел</small></div></div>'+
+      guide+backUp+saveCopy+'<p class="small">Первый раз открой приложение с иконки при включённом интернете. В журнале появится отметка о готовности к работе без сети.</p>'+hint()+line(action('Понятно','close'))+'</section>');
+  }
+  async function install(){
+    if(!promptEvent || isApple){directions();return}
+    const request=promptEvent;promptEvent=null;
+    try{await request.prompt();const choice=await request.userChoice;
+      if(choice.outcome==='accepted')hide();
+    }catch{directions()}
+  }
+  function hide(){installed=true;promptEvent=null;for(const b of document.querySelectorAll('.installBtn'))b.hidden=true}
+  async function register(){
+    if(preparing)return;
+    if(!('serviceWorker' in navigator) || !window.isSecureContext){
+      status('Этот браузер не поддерживает автономную загрузку курса.');return;
+    }
+    preparing=true;
+    const error='Офлайн-копия пока недоступна. Открой курс с интернетом и обнови страницу.';
+    try{
+      const reg=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'});
+      const probe=async()=>{
+        const active=reg.active;
+        if(!active)return;
+        const channel=new MessageChannel();
+        const timer=setTimeout(()=>{channel.port1.close();status(error)},10000);
+        channel.port1.onmessage=e=>{
+          clearTimeout(timer);channel.port1.close();
+          if(!e.data?.ready){status(error);return}
+          if(e.data.release!==document.documentElement.dataset.release){
+            status('Готово обновление. Закрой и снова открой приложение.');return;
+          }
+          status('Курс доступен без интернета.'+(remote?' При подключении журнал синхронизируется.':''));
+        };
+        active.postMessage('MAYAK_READY',[channel.port2]);
+      };
+      navigator.serviceWorker.addEventListener('controllerchange',probe);
+      const timer=setTimeout(()=>status(error),35000);
+      navigator.serviceWorker.ready.then(()=>{clearTimeout(timer);probe()});
+      const pending=reg.installing;
+      pending?.addEventListener('statechange',()=>{if(pending.state==='redundant'&&!reg.active){clearTimeout(timer);status(error)}});
+      addEventListener('online',()=>{reg.update().catch(()=>{});probe()});
+    }catch{preparing=false;status(error)}
+  }
+  if(available){
+    addEventListener('beforeinstallprompt',event=>{event.preventDefault();promptEvent=event});
+    addEventListener('appinstalled',hide);
+    addEventListener('load',register,{once:true});
+  }
+  return {button,hint,install};
+})();
+
 paths.map='<path d="m2 5 7-2 6 2 7-2v16l-7 2-6-2-7 2zm7-2v16m6-14v16"/>';
 paths.stats='<path d="M3 3v18h18M8 16v-5m5 5V6m5 10V9"/>';
 paths.cloud='<path d="M6 17a4 4 0 1 1 0-8A6 6 0 0 1 18 9a4 4 0 1 1 0 8M9 17l2 2 5-6"/>';
@@ -1261,7 +1381,7 @@ const number=x=>Number(x).toLocaleString('ru-RU');
 const art=i=>`<span class="print" style="--column:${i%2*100}%;--row:${Math.floor(i/2)*50}%"></span>`;
 function cover(){
  const n=lastDay(),played=Object.keys(records).length>0;
- return `<div class="splash"><div class="kicker covercase"><i></i>Курс из 30 дел</div>
+ return `<div class="splash"><div class="mast"><div class="kicker covercase"><i></i>Курс из 30 дел</div>${MayakInstall.button()}</div>
  <h1>Рижские<br>дела</h1>
  <div class="dateline">Рига <span></span> Ноябрь 1931 года</div>
  <p>В порту платят за разгрузку несуществующих судов. Возглавь редакцию «Маяка» и выясни, кому выгодно молчание.</p>
@@ -1296,7 +1416,7 @@ function statsView(){
  <div class="records">${issues.filter(c=>records[c.id]).sort((a,b)=>records[b.id].time-records[a.id].time).map(c=>{
  const r=records[c.id],x=r.data,move=c.id===1?x.move:x.h[0]?.[0],word=c.id===1?namesPilot:c.own;
  return `<button data-do="day${c.id}" class="caseRow"><b>${pad(c.id)}</b><span>${c.title}<small>${move==null?'В процессе':word[move]+(r.prev!=null?' · раньше — '+word[r.prev]:'')}${r.runs?' · прохождений '+r.runs:''}</small></span><strong>${r.best<0?'…':r.best+' / '+(c.id===1?8:5)}</strong></button>`
- }).join('')}</div><h2>Перенос результатов</h2><p id="statusLine" class="small">${storageLabel()}</p>
+ }).join('')}</div><h2>Перенос результатов</h2>${MayakInstall.hint()}<p id="statusLine" class="small">${storageLabel()}</p>
  <div class="actions">${action('Сохранить копию','export','doc','link')}${action('Загрузить копию','import','folder','link')}<input type="file" id="file" accept=".json,application/json" hidden>${remote?action('Синхронизировать','sync','cloud','link'):''}</div>
  ${small('Копия содержит твои ответы. При загрузке для каждого дела останется более свежая запись. Не добавляй личную копию в публичный репозиторий.')}
  </div>`;
@@ -1494,6 +1614,7 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-design]')){
 }});
 function courseClick(cmd,i,b){
  if(cmd==='sound'||cmd==='close')return false;
+ if(cmd==='installCourse'){MayakInstall.install();return true}
  if(cmd==='home'){gotoHash('');return true}
  if(cmd==='guide'){glossary();return true}
  if(cmd==='how'){method();return true}
@@ -1556,7 +1677,7 @@ function courseClick(cmd,i,b){
 }
 addEventListener('hashchange',()=>route());
 route();
-if(remote){setStatus('Подключение…');stage.inert=true;sync().finally(()=>{stage.inert=false})}
+if(remote){setStatus('Подключение…');stage.inert=typeof navigator==='undefined'||navigator.onLine!==false;sync().finally(()=>{stage.inert=false})}
 if(!storageOK)toast('Хранилище недоступно. Сохрани результаты в журнале.');
 
 

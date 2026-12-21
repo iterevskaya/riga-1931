@@ -1,0 +1,49 @@
+{
+  "id": "./",
+  "name": "Рижские дела",
+  "short_name": "Рижские дела",
+  "lang": "ru",
+  "dir": "ltr",
+  "description": "Теория игр в 30 расследованиях. Рига, 1931 год.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080f17",
+  "theme_color": "#080f17",
+  "categories": [
+    "education",
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Карта расследования",
+      "short_name": "Все дела",
+      "url": "./#map"
+    },
+    {
+      "name": "Журнал редактора",
+      "short_name": "Журнал",
+      "url": "./#journal"
+    }
+  ]
+}

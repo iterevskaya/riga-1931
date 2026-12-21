@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Рижские дела</title>
+  <defs>
+    <linearGradient id="navy" x1="0" x2="0.8" y1="0" y2="1">
+      <stop stop-color="#1b3143"/><stop offset="1" stop-color="#050d15"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0" x2="0.4" y1="0" y2="1">
+      <stop stop-color="#ff7450"/><stop offset="1" stop-color="#f33c24"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#navy)"/>
+  <g transform="translate(85 85) scale(9)">
+    <path fill="url(#red)" d="M1 1h17v17H1zM20 20h17v17H20z"/>
+    <path fill="#fff2d6" d="M20 1h17L20 18zM1 20h17L1 37z"/>
+  </g>
+</svg>

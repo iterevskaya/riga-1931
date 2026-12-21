@@ -403,3 +403,34 @@ details[open] summary,.reading a{color:var(--gold)}
 @media(max-width:370px){.playing .brand{font-size:0}.tools .tool{min-width:38px}.counts b{font-size:1rem}.daily .legend{gap:.25rem}.rounds>div{padding:.4rem 0}.constructor label{grid-template-columns:1fr 54px 54px}}
 @media(max-height:700px) and (max-width:760px){.home #stage{padding-top:clamp(120px,24svh,165px)}.home .splash h1{font-size:3.1rem}.home .splash p{font-size:1rem}}
 
+
+/* Installation and home-screen layout */
+.mast{display:flex;align-items:center;gap:clamp(1.25rem,3vw,2.1rem);flex-wrap:wrap}
+.installBtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #f9f0d95e;background:#08121bd9;color:#fff4dc;border-radius:6px;gap:.45rem;padding:.45rem .88rem;font-size:.95rem;line-height:1.2}
+.installBtn svg{height:1.2rem;width:1.2rem;color:var(--gold)}
+.installBtn[hidden]{display:none}
+.installBtn:hover{background:#172634;border-color:var(--gold)}
+.appBadge{display:flex;align-items:center;gap:1rem}
+.appBadge img{border-radius:13px;border:1px solid #ffffff30}
+.appBadge strong,.appBadge small{display:block}
+.appBadge small{color:var(--gray)}
+.installSheet li b svg{display:inline-block;width:1.25em;height:1.25em;vertical-align:-.22em;color:var(--gold)}
+.installSheet summary{font-weight:bold;cursor:pointer;padding:.55rem 0;color:var(--gold)}
+.installSheet details{border-top:1px solid var(--line)}
+.installSheet .small,.offlineInfo{margin-top:1rem}
+.offlineInfo{color:var(--turq);font-size:.92rem;line-height:1.4}
+@media (display-mode:standalone),(display-mode:fullscreen){.installBtn{display:none}}
+@media(max-width:760px){
+ .mast{justify-content:space-between;gap:.45rem}
+ .installBtn{padding:.35rem .7rem;font-size:.9rem}
+ .mast .covercase{font-size:.76rem;letter-spacing:.13em;gap:.52rem}
+ .mast .covercase i{width:24px}
+ .installSheet li{padding-left:0}
+ .installSheet ol{padding-left:1.25rem}
+ .home .mast+h1{margin-top:.45rem}
+}
+@media(max-width:365px){.mast .covercase i{display:none}.mast .covercase{letter-spacing:.08em}.installBtn{padding:.35rem .52rem;font-size:.87rem}}
+@media(orientation:landscape) and (max-height:520px){
+ :root{--edge:max(5.5vw,env(safe-area-inset-left),env(safe-area-inset-right))}
+ header{padding-left:var(--edge);padding-right:var(--edge)}
+}

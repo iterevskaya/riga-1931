@@ -13,7 +13,7 @@ const number=x=>Number(x).toLocaleString('ru-RU');
 const art=i=>`<span class="print" style="--column:${i%2*100}%;--row:${Math.floor(i/2)*50}%"></span>`;
 function cover(){
  const n=lastDay(),played=Object.keys(records).length>0;
- return `<div class="splash"><div class="kicker covercase"><i></i>Курс из 30 дел</div>
+ return `<div class="splash"><div class="mast"><div class="kicker covercase"><i></i>Курс из 30 дел</div>${MayakInstall.button()}</div>
  <h1>Рижские<br>дела</h1>
  <div class="dateline">Рига <span></span> Ноябрь 1931 года</div>
  <p>В порту платят за разгрузку несуществующих судов. Возглавь редакцию «Маяка» и выясни, кому выгодно молчание.</p>
@@ -48,7 +48,7 @@ function statsView(){
  <div class="records">${issues.filter(c=>records[c.id]).sort((a,b)=>records[b.id].time-records[a.id].time).map(c=>{
  const r=records[c.id],x=r.data,move=c.id===1?x.move:x.h[0]?.[0],word=c.id===1?namesPilot:c.own;
  return `<button data-do="day${c.id}" class="caseRow"><b>${pad(c.id)}</b><span>${c.title}<small>${move==null?'В процессе':word[move]+(r.prev!=null?' · раньше — '+word[r.prev]:'')}${r.runs?' · прохождений '+r.runs:''}</small></span><strong>${r.best<0?'…':r.best+' / '+(c.id===1?8:5)}</strong></button>`
- }).join('')}</div><h2>Перенос результатов</h2><p id="statusLine" class="small">${storageLabel()}</p>
+ }).join('')}</div><h2>Перенос результатов</h2>${MayakInstall.hint()}<p id="statusLine" class="small">${storageLabel()}</p>
  <div class="actions">${action('Сохранить копию','export','doc','link')}${action('Загрузить копию','import','folder','link')}<input type="file" id="file" accept=".json,application/json" hidden>${remote?action('Синхронизировать','sync','cloud','link'):''}</div>
  ${small('Копия содержит твои ответы. При загрузке для каждого дела останется более свежая запись. Не добавляй личную копию в публичный репозиторий.')}
  </div>`;
@@ -246,6 +246,7 @@ document.addEventListener('change',e=>{if(e.target.matches('[data-design]')){
 }});
 function courseClick(cmd,i,b){
  if(cmd==='sound'||cmd==='close')return false;
+ if(cmd==='installCourse'){MayakInstall.install();return true}
  if(cmd==='home'){gotoHash('');return true}
  if(cmd==='guide'){glossary();return true}
  if(cmd==='how'){method();return true}
@@ -308,6 +309,6 @@ function courseClick(cmd,i,b){
 }
 addEventListener('hashchange',()=>route());
 route();
-if(remote){setStatus('Подключение…');stage.inert=true;sync().finally(()=>{stage.inert=false})}
+if(remote){setStatus('Подключение…');stage.inert=typeof navigator==='undefined'||navigator.onLine!==false;sync().finally(()=>{stage.inert=false})}
 if(!storageOK)toast('Хранилище недоступно. Сохрани результаты в журнале.');
 
